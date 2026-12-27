@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 뉴스 사이트</title>
+<meta name="claude:search" content="사회·정치·라이프 섹션을 갖춘 한국어 뉴스 사이트. 편집자는 기사와 사진을 직접 입력해 발행하고, 독자는 섹션별로 읽고 검색한다. 파란색 제호와 흰 지면의 온라인 신문, 1인 미디어, 블로그형 뉴스 페이지.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Hahmlet:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1322);--ink:light-dark(#0b1730,#e8eefa);--dim:light-dark(#51607c,#9dadc9);--line:light-dark(#d2dbea,#28385a);--band:light-dark(#1d5bd6,#143f94);--bandink:light-dark(#fff,#f2f6ff);--soft:light-dark(#e6eefc,#132140);--hot:light-dark(#cc3018,#ff8a70);--btn:light-dark(#0b1730,#e8eefa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo",serif;font-weight:800;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}img{max-width:100%;display:block}a{color:inherit}[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:10px 18px;border:1.5px solid var(--btn);border-radius:4px;background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--btn);color:var(--bg)}.warn{border-color:var(--hot);color:var(--hot)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,textarea,select{font:16px/1.6 inherit;font-family:inherit;width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.dim{color:var(--dim);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:var(--bandink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;font-size:14px;min-height:58px}
+header button,header .btn{border-color:var(--bandink);color:var(--bandink)}
+.name{font:800 clamp(38px,7vw,68px)/1.15 Hahmlet,serif;text-decoration:none;display:block;padding-top:10px}
+.tag{padding-bottom:18px}
+.bar{border-top:1.5px solid var(--bandink)}
+.bar .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;padding-block:6px}
+nav{display:flex;gap:clamp(16px,4vw,32px)}
+nav a{font-weight:800;text-decoration:none;min-height:44px;display:flex;align-items:center;border-bottom:4px solid transparent;border-top:4px solid transparent}
+nav a[aria-current]{border-bottom-color:currentColor}
+#q{width:min(240px,100%);background:transparent;border-color:var(--bandink);color:var(--bandink)}
+#q::placeholder{color:inherit;opacity:.8}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top"><span id="today"></span><span class="row" id="tools" hidden><a class="btn" href="#desk">편집국</a><a class="btn" href="#write" id="new">기사 쓰기</a></span></div>
+    <a class="name" href="#home" id="name">우리 뉴스</a>
+    <p class="tag" id="tag">사회, 정치, 라이프를 직접 전합니다</p>
+  </div>
+  <div class="bar"><div class="wrap">
+    <nav id="nav" aria-label="섹션"><a href="#home">홈</a><a href="#society">사회</a><a href="#politics">정치</a><a href="#life">라이프</a></nav>
+    <input id="q" type="search" placeholder="기사 검색" aria-label="기사 검색">
+  </div></div>
+</header>
+
+<style>
+main{padding-block:clamp(24px,4vw,44px) 72px;min-height:55vh}
+.sec{color:var(--hot);font-weight:800;font-size:15px}
+.story{display:block;text-decoration:none}.story:hover h2,.story:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.lead.two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.lead h2{font-size:clamp(30px,4.4vw,48px);line-height:1.22;margin:8px 0 12px}
+.lead img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:16px}
+.side>*{padding-block:16px;border-top:1px solid var(--line)}.side>:first-child{padding-top:0;border:0}
+h3{font-size:20px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:44px}
+.cols h2{font-size:26px;border-top:4px solid var(--band);padding-top:12px;margin-bottom:14px}.cols h2 a{text-decoration:none}
+.cols .story{padding-block:14px;border-top:1px solid var(--line)}.cols h2+.story{border:0;padding-top:0}
+.cols img{width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:12px}
+.list>h1{font-size:clamp(32px,5vw,46px);margin-bottom:18px}
+.list .story{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;padding-block:22px;border-top:1px solid var(--line)}
+.list .story.no{grid-template-columns:minmax(0,1fr)}
+.list h3{font-size:24px;margin:2px 0 6px}.list img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.art{max-width:760px;margin:auto}
+.art h1{font-size:clamp(30px,5vw,46px);line-height:1.25;margin:8px 0 14px}
+.art .sum{font-size:20px;font-weight:600;margin-bottom:18px}
+.art figure{margin:26px 0}.art figure img{width:100%}figcaption{font-size:14px;color:var(--dim);padding-top:8px}
+.text p{margin:0 0 1.3em;font-size:18px;line-height:1.85;white-space:pre-line}
+.text h2{font-size:24px;margin:1.6em 0 .6em}
+.text blockquote{margin:1.6em 0;padding:18px 22px;background:var(--soft);font:600 20px/1.7 Hahmlet,serif}
+.meta{padding-block:12px;border-block:1px solid var(--line)}
+.empty{background:var(--soft);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:20px}
+.empty div{padding:clamp(24px,4vw,52px)}.empty h2{font-size:clamp(30px,4.2vw,44px);margin-bottom:12px}.empty .row{margin-top:22px}
+.empty svg{width:100%;height:100%;min-height:260px;display:block}
+.item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:center;padding-block:14px;border-top:1px solid var(--line)}
+.item>div:first-child{flex:1 1 300px}
+.desk h2{font-size:24px;margin:34px 0 10px}.desk h1,.form h1{font-size:36px}
+.form{max-width:820px;margin:auto}.form form{display:grid;gap:18px;margin-top:20px}
+label b{display:block;font-size:15px;margin-bottom:5px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;min-height:22px}
+#f-title{font:800 24px/1.4 Hahmlet,serif}#f-body{min-height:360px;resize:vertical}
+#pic img{max-height:280px;margin-bottom:10px}
+#prev{border-top:4px solid var(--band);margin-top:32px;padding-top:24px}
+#msg{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--btn);color:var(--bg);padding:12px 20px;border-radius:4px;max-width:92vw;width:max-content;z-index:9}
+@media(max-width:820px){.lead.two,.cols,.empty{grid-template-columns:minmax(0,1fr)}.empty svg{min-height:0;aspect-ratio:3/2}}
+@media(max-width:560px){.list .story{grid-template-columns:minmax(0,1fr) 104px;gap:14px}.list h3{font-size:19px}.list .story p:not(.dim){display:none}.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+  <div id="view"><p class="dim">기사를 불러오는 중입니다.</p></div>
+
+  <section class="form" id="write" hidden>
+    <h1 id="wh">기사 쓰기</h1>
+    <form id="form">
+      <label><b>제목</b><input id="f-title" maxlength="120" required></label>
+      <div class="pair">
+        <label><b>섹션</b><select id="f-sec"><option value="society">사회</option><option value="politics">정치</option><option value="life">라이프</option></select></label>
+        <label><b>기자 이름</b><input id="f-by" maxlength="40"></label>
+      </div>
+      <label><b>요약</b><textarea id="f-sum" rows="2" maxlength="300"></textarea></label>
+      <div><label><b>대표 사진</b><input id="f-img" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+        <div id="pic" hidden style="margin-top:12px"><img id="pimg" alt="선택한 사진"><button type="button" id="pdel">사진 빼기</button></div></div>
+      <label><b>사진 설명</b><input id="f-cap" maxlength="200"></label>
+      <label><b>본문</b><textarea id="f-body" maxlength="60000" required></textarea><span class="dim">빈 줄을 넣으면 문단이 나뉩니다. 줄 앞에 ## 는 소제목, &gt; 는 인용문입니다.</span></label>
+      <label class="check"><input id="f-top" type="checkbox">홈 머리기사로 올리기</label>
+      <div class="row"><button class="main" id="pub">발행하기</button><button type="button" id="save">임시 저장</button><button type="button" id="look">미리보기</button><button type="button" id="clear">새로 쓰기</button></div>
+    </form>
+    <div id="prev" hidden></div>
+  </section>
+
+  <section class="form" id="siteform" hidden>
+    <h1>사이트 정보</h1>
+    <form id="sform">
+      <label><b>사이트 이름</b><input id="s-name" maxlength="30" required></label>
+      <label><b>소개 한 줄</b><input id="s-tag" maxlength="80"></label>
+      <label><b>발행인</b><input id="s-pub" maxlength="60"></label>
+      <label><b>제보·문의 이메일</b><input id="s-mail" type="email" maxlength="100"></label>
+      <div class="row"><button class="main">저장</button><a class="btn" href="#desk">취소</a></div>
+    </form>
+  </section>
+</main>
+<div id="msg" role="status" hidden></div>
+
+<style>
+footer{background:var(--band);color:var(--bandink);padding-block:28px 36px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 40px}footer b{font:800 24px Hahmlet,serif}
+</style>
+<footer><div class="wrap"><div><b id="fname">우리 뉴스</b><p id="finfo"></p></div><nav aria-label="하단 섹션"><a href="#society">사회</a><a href="#politics">정치</a><a href="#life">라이프</a></nav></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), view=$('view');
+const SEC={society:'사회',politics:'정치',life:'라이프'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=t=>{const d=new Date(t);return t&&!isNaN(d)?d.toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}):''};
+const KEY='news-unsent';
+let db=null,assets=null,edit=false,arts=[],drafts=[],info={},state='wait',cur=null,file=null,busy=false,mt,armed=null;
+$('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
+const pic=(a,alt='')=>/^[\w-]{8,64}$/.test(a.img||'')?`<img src="/_blob/${a.img}" alt="${esc(alt)}">`:'';
+const sec=a=>SEC[a.sec]||'';
+const link=(a,h,o={})=>`<a class="story ${o.img&&!pic(a)?'no':''}" href="#${esc(a.id)}">${o.first&&o.img?pic(a):''}<div>${o.sec?`<span class="sec">${sec(a)}</span>`:''}<${h}>${esc(a.title)}</${h}>${o.sum&&a.sum?`<p>${esc(a.sum)}</p>`:''}<p class="dim">${esc(a.by?a.by+' 기자 · ':'')}${day(a.published)}</p></div>${o.img&&!o.first?pic(a):''}</a>`;
+const body=t=>String(t||'').replace(/\r/g,'').split(/\n\s*\n/).filter(x=>x.trim()).map(b=>{
+  b=b.trim();
+  const url=s=>esc(s).replace(/https:\/\/[^\s<]+?(?=(?:[.,)]|&quot;|&#39;)*(?:\s|$))/g,u=>`<a href="${u}">${u}</a>`);
+  if(b.startsWith('## ')){const [h,...r]=b.slice(3).split('\n');return `<h2>${esc(h)}</h2>`+(r.length?`<p>${url(r.join('\n'))}</p>`:'')}
+  if(b.startsWith('>'))return `<blockquote>${url(b.replace(/^> ?/gm,''))}</blockquote>`;
+  return `<p>${url(b)}</p>`}).join('');
+const article=(a,img)=>`<article class="art"><span class="sec">${sec(a)}</span><h1>${esc(a.title)}</h1>${a.sum?`<p class="sum">${esc(a.sum)}</p>`:''}<p class="meta dim">${esc(a.by?a.by+' 기자 · ':'')}${day(a.published)}${a.updated?' · 수정 '+day(a.updated):''}</p>${img?`<figure>${img}${a.cap?`<figcaption>${esc(a.cap)}</figcaption>`:''}</figure>`:'<br>'}<div class="text">${body(a.body)}</div></article>`;
+const art=`<svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#5b95f2" d="M0 0h600v420H0z"/><circle cx="440" cy="150" r="82" fill="#ffe9a8"/><path fill="#a9c9fb" d="M0 235l70-50 60 40 80-70 90 80 70-40 90 55 60-35 80 45v160H0z"/><path fill="#1c4aa3" d="M0 285h95v-45h70v55h75v-75h85v80h80v-50h75v45h120v125H0z"/><path fill="#ffe9a8" d="M112 258h14v16h-14zM258 240h14v16h-14zM288 240h14v16h-14zM258 268h14v16h-14zM424 268h14v16h-14z"/><path fill="#0a1a3a" d="M0 350h600v70H0z"/><path fill="#061128" d="M130 372h350l22 20H112z"/><g transform="rotate(-4 300 290)"><path fill="#c6d2e6" d="M150 352h300v18H150z"/><path fill="#e4ebf6" d="M146 334h308v18H146z"/><path fill="#fff" d="M150 190h300v146H150z"/><path fill="#dbe4f2" d="M410 190h40v146h-40z"/><path fill="#cc3018" d="M168 206h150v22H168z"/><path fill="#5b95f2" d="M168 240h112v80H168z"/><path fill="#1c4aa3" d="M168 320l38-42 28 26 20-16 26 32z"/><path fill="#0a1a3a" d="M294 242h100v10H294zM294 260h84v10h-84z"/><path fill="#9dadc9" d="M294 282h100v5H294zM294 294h100v5H294zM294 306h72v5h-72z"/></g></svg>`;
+const blank=(t,p)=>`<section class="empty"><div><h2>${t}</h2><p>${p}</p>${edit?'<p class="row"><a class="btn main" href="#write">첫 기사 쓰기</a><a class="btn" href="#info">사이트 이름 정하기</a></p>':''}</div>${art}</section>`;
+
+function render(){
+  const h=location.hash.slice(1)||'home',q=$('q').value.trim().toLowerCase();
+  const form=h==='write'&&edit,site=h==='info'&&edit;
+  $('write').hidden=!form;$('siteform').hidden=!site;view.hidden=form||site;
+  document.querySelectorAll('nav a').forEach(a=>!q&&a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(form||site)return;
+  if(state!=='ok'){view.innerHTML=state==='wait'?'<p class="dim">기사를 불러오는 중입니다.</p>':blank('기사를 불러오지 못했습니다','Claude에 로그인한 상태인지 확인한 뒤 페이지를 다시 열어 주세요.');return}
+  if(q){const r=arts.filter(a=>[a.title,a.sum,a.body,a.by].join(' ').toLowerCase().includes(q));
+    view.innerHTML=`<div class="list"><h1>검색 결과 ${r.length}건</h1>${r.map(a=>link(a,'h3',{img:1,sum:1,sec:1})).join('')||'<p>다른 검색어로 찾아보세요.</p>'}</div>`;return}
+  if(SEC[h]){const r=arts.filter(a=>a.sec===h);
+    view.innerHTML=`<div class="list"><h1>${SEC[h]}</h1>${r.map(a=>link(a,'h3',{img:1,sum:1})).join('')||'<p>아직 발행된 기사가 없습니다.</p>'}</div>`;return}
+  if(h==='desk'&&edit){
+    const it=(a,d)=>`<div class="item"><div><span class="sec">${sec(a)}</span>${a.top?' <span class="dim">머리기사</span>':''}<h3>${esc(a.title||'제목 없음')}</h3><p class="dim">${day(d?a.saved:a.published)}</p></div><div class="row"><button data-do="edit" data-id="${esc(a.id)}">수정</button>${d?'':`<button data-do="down" data-id="${esc(a.id)}">발행 취소</button>`}<button class="warn" data-do="del" data-id="${esc(a.id)}">${armed===a.id?'한 번 더 누르면 삭제':'삭제'}</button></div></div>`;
+    view.innerHTML=`<div class="desk"><div class="row" style="justify-content:space-between"><h1>편집국</h1><a class="btn" href="#info">사이트 정보</a></div><h2>임시 저장 ${drafts.length}건</h2>${drafts.map(a=>it(a,1)).join('')||'<p class="dim">임시 저장한 기사가 없습니다.</p>'}<h2>발행한 기사 ${arts.length}건</h2>${arts.map(a=>it(a)).join('')||'<p class="dim">발행한 기사가 없습니다.</p>'}</div>`;return}
+  const a=arts.find(x=>x.id===h);
+  if(a){const more=arts.filter(x=>x.sec===a.sec&&x!==a).slice(0,3);
+    view.innerHTML=article(a,pic(a,a.cap||a.title))+`<div class="art">${edit?`<p class="row"><button data-do="edit" data-id="${esc(a.id)}">이 기사 수정</button></p>`:''}${more.length?`<div class="list" style="margin-top:40px"><h2>${sec(a)} 기사 더 보기</h2><br>${more.map(x=>link(x,'h3',{img:1})).join('')}</div>`:''}</div>`;return}
+  if(h.startsWith('n-')){view.innerHTML='<div class="list"><h1>찾을 수 없는 기사입니다</h1><p>삭제됐거나 발행이 취소된 기사입니다.</p><br><a class="btn" href="#home">홈으로</a></div>';return}
+  if(!arts.length){view.innerHTML=blank(edit?'첫 기사를 기다립니다':'곧 첫 기사를 전합니다',edit?'기사를 발행하면 가장 새로운 소식이 이 자리에 크게 실립니다.':'새 기사가 발행되면 이 자리에 실립니다.');return}
+  const top=arts.find(x=>x.top)||arts[0],rest=arts.filter(x=>x!==top),side=rest.slice(0,4);
+  view.innerHTML=`<section class="lead ${side.length?'two':''}">${link(top,'h2',{img:1,first:1,sec:1,sum:1})}${side.length?`<div class="side">${side.map(x=>link(x,'h3',{sec:1})).join('')}</div>`:''}</section><section class="cols">${Object.keys(SEC).map(s=>`<div><h2><a href="#${s}">${SEC[s]}</a></h2>${arts.filter(x=>x.sec===s).slice(0,4).map((x,i)=>link(x,'h3',{img:!i,first:1,sum:!i})).join('')||'<p class="dim">아직 발행된 기사가 없습니다.</p>'}</div>`).join('')}</section>`;
+}
+
+const F={title:'f-title',sec:'f-sec',by:'f-by',sum:'f-sum',cap:'f-cap',body:'f-body'};
+const read=()=>{const o={};for(const k in F)o[k]=$(F[k]).value.trim();o.top=$('f-top').checked;return o};
+function fill(a){for(const k in F)$(F[k]).value=a[k]||(k==='sec'?'society':'');$('f-top').checked=!!a.top;$('f-img').value='';file=null;$('prev').hidden=true;showPic();$('wh').textContent=cur?.id?'기사 수정':'기사 쓰기'}
+function showPic(){const u=file?URL.createObjectURL(file):cur?.img?'/_blob/'+cur.img:'';$('pic').hidden=!u;if(u)$('pimg').src=u;else $('pimg').removeAttribute('src')}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({cur,f:read()}))}catch{}};
+const forget=()=>{try{localStorage.removeItem(KEY)}catch{}};
+function reset(){forget();cur=null;fill({by:info.pub||''})}
+function restore(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.f){cur=s.cur;fill(s.f);return true}}catch{}return false}
+$('form').addEventListener('input',keep);
+$('f-img').onchange=e=>{file=e.target.files[0]||null;showPic()};
+$('pdel').onclick=()=>{file=null;$('f-img').value='';if(cur)cur={...cur,img:''};showPic();keep()};
+$('clear').onclick=()=>{reset();$('f-title').focus()};
+$('look').onclick=()=>{const u=$('pimg').getAttribute('src');$('prev').innerHTML=article({...read(),published:cur?.published||Date.now()},u?`<img src="${esc(u)}" alt="">`:'');$('prev').hidden=false;$('prev').scrollIntoView()};
+
+async function shrink(f){
+  if(f.type==='image/gif')return f;
+  const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+  return new Promise((y,n)=>c.toBlob(r=>r?y(r):n(Error('image')),'image/jpeg',.86));
+}
+const why=e=>/quota/.test(e?.code||'')?'저장 공간이 가득 찼습니다. 오래된 사진이나 기사를 지워 주세요.':'저장하지 못했습니다. 입력한 글은 그대로 있으니 잠시 뒤 다시 시도해 주세요.';
+async function store(live){
+  if(busy)return;const f=read();
+  if(!f.title){say('제목을 입력해 주세요.');$('f-title').focus();return}
+  if(live&&!f.body){say('본문을 입력해 주세요.');$('f-body').focus();return}
+  busy=true;$('pub').disabled=$('save').disabled=true;say('저장하는 중입니다.');
+  try{
+    const id=cur?.id||'n-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const was=arts.find(x=>x.id===id),old=was||drafts.find(x=>x.id===id);
+    let img=cur?.img||'';
+    if(file){if(!assets)throw{code:'noasset'};img=(await assets.upload(await shrink(file))).id;file=null}
+    const now=Date.now(),d={...f,img};
+    cur={...cur,id,img};
+    if(live){d.published=was?.published||cur.published||now;if(was)d.updated=now;
+      await db.doc('articles/'+id).set(d);
+      if(drafts.some(x=>x.id===id))await db.doc('drafts/'+id).delete();
+      if(d.top)for(const x of arts.filter(x=>x.top&&x.id!==id))await db.doc('articles/'+x.id).update({top:false});
+    }else{d.saved=now;if(cur.published)d.published=cur.published;
+      await db.doc('drafts/'+id).set(d);
+      if(was)await db.doc('articles/'+id).delete();
+    }
+    if(old?.img&&old.img!==img)assets?.delete(old.img).catch(()=>{});
+    say(live?(was?'수정한 기사를 발행했습니다.':'기사를 발행했습니다.'):(was?'발행을 멈추고 임시 저장했습니다.':'임시 저장했습니다.'));
+    if(live){reset();location.hash=id}else{forget();fill(f)}
+  }catch(e){say(e?.code==='noasset'?'지금은 사진을 올릴 수 없습니다. 사진을 빼고 저장해 주세요.':file?'사진을 올리지 못했습니다. 다른 사진으로 시도해 주세요.':why(e));keep()}
+  busy=false;$('pub').disabled=$('save').disabled=false;
+}
+$('form').onsubmit=e=>{e.preventDefault();store(true)};
+$('save').onclick=()=>store(false);
+
+view.onclick=async e=>{
+  const b=e.target.closest('[data-do]');if(!b||busy)return;
+  const id=b.dataset.id,a=arts.find(x=>x.id===id)||drafts.find(x=>x.id===id);if(!a)return;
+  if(b.dataset.do==='edit'){cur={id,img:a.img||'',published:a.published||0};fill(a);keep();location.hash='write';return}
+  if(b.dataset.do==='del'&&armed!==id){armed=id;b.textContent='한 번 더 누르면 삭제';return}
+  busy=true;armed=null;
+  try{
+    if(b.dataset.do==='down'){const {id:_,...d}=a;await db.doc('drafts/'+id).set({...d,top:false,saved:Date.now()});await db.doc('articles/'+id).delete();say('발행을 취소하고 임시 저장으로 옮겼습니다.')}
+    else{await db.doc((arts.includes(a)||arts.some(x=>x.id===id)?'articles/':'drafts/')+id).delete();if(a.img)assets?.delete(a.img).catch(()=>{});if(cur?.id===id)reset();say('기사를 삭제했습니다.')}
+  }catch{say('처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.')}
+  busy=false;render();
+};
+
+function brand(){
+  const n=info.name||'우리 뉴스';$('name').textContent=$('fname').textContent=n;
+  $('tag').textContent=info.tag??'사회, 정치, 라이프를 직접 전합니다';
+  $('finfo').textContent=[info.pub&&'발행인 '+info.pub,info.mail&&'제보·문의 '+info.mail].filter(Boolean).join(' · ');
+}
+const siteFill=()=>{$('s-name').value=info.name||'';$('s-tag').value=info.tag||'';$('s-pub').value=info.pub||'';$('s-mail').value=info.mail||''};
+$('sform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;
+  try{await db.doc('site/info').set({name:$('s-name').value.trim(),tag:$('s-tag').value.trim(),pub:$('s-pub').value.trim(),mail:$('s-mail').value.trim()});say('사이트 정보를 저장했습니다.');location.hash='desk'}catch(x){say(why(x))}
+  busy=false};
+
+$('q').oninput=()=>{const h=location.hash;if(h==='#write'||h==='#info')location.hash='home';render()};
+addEventListener('hashchange',()=>{$('q').value='';armed=null;if(location.hash==='#info')siteFill();render();scrollTo(0,0)});
+$('new').onclick=()=>{if(cur?.id)reset()};
+
+(async()=>{
+  const slow=setTimeout(()=>{if(state==='wait'){state='fail';render()}},10000);
+  const fail=()=>{clearTimeout(slow);if(state!=='ok'){state='fail';render()}else say('연결이 끊겼습니다. 페이지를 다시 열어 주세요.')};
+  if(!window.claude?.use){fail();return}
+  claude.use('assets').then(x=>assets=x).catch(()=>{});
+  claude.use('user').then(async u=>{edit=(await u?.canEdit())??false;$('tools').hidden=!edit;
+    if(edit){if(!restore())reset();const d=await claude.use('db');
+      d?.collection('drafts').orderBy('saved','desc').limit(300).onSnapshot(s=>{drafts=s.docs.map(x=>({...x.data(),id:x.id}));if(location.hash==='#desk')render()},()=>{})}
+    if(location.hash==='#info')siteFill();render()}).catch(()=>{});
+  try{db=await claude.use('db')}catch{}
+  if(!db){fail();return}
+  db.doc('site/info').onSnapshot(s=>{info=s.exists?s.data():{};brand();if(edit&&!cur&&!$('f-by').value)$('f-by').value=info.pub||''},()=>{});
+  db.collection('articles').orderBy('published','desc').limit(1000).onSnapshot(s=>{
+    if(s.metadata.fromCache&&s.empty)return;
+    clearTimeout(slow);arts=s.docs.map(x=>({...x.data(),id:x.id}));state='ok';render()},fail);
+})();
+render();
+}
+</script>
+</body>
+</html>
