@@ -141,11 +141,13 @@ const SEC={society:'사회',politics:'정치',life:'라이프'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=t=>{const d=new Date(t);return t&&!isNaN(d)?d.toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}):''};
 const KEY='news-unsent';
-let db=null,assets=null,edit=false,arts=[],drafts=[],info={},state='wait',cur=null,file=null,busy=false,mt,armed=null;
+const outside=!window.claude?.use||/\.github\.io$/.test(location.hostname);
+let db=null,assets=null,downloads=null,edit=false,arts=[],drafts=[],info={},state='wait',cur=null,file=null,busy=false,mt,armed=null;
 $('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
 
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
-const pic=(a,alt='')=>/^[\w-]{8,64}$/.test(a.img||'')?`<img src="/_blob/${a.img}" alt="${esc(alt)}">`:'';
+const DATA=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const pic=(a,alt='')=>DATA.test(a.img||'')?`<img src="${a.img}" alt="${esc(alt)}">`:/^[\w-]{8,64}$/.test(a.img||'')?`<img src="/_blob/${a.img}" alt="${esc(alt)}">`:'';
 const sec=a=>SEC[a.sec]||'';
 const link=(a,h,o={})=>`<a class="story ${o.img&&!pic(a)?'no':''}" href="#${esc(a.id)}">${o.first&&o.img?pic(a):''}<div>${o.sec?`<span class="sec">${sec(a)}</span>`:''}<${h}>${esc(a.title)}</${h}>${o.sum&&a.sum?`<p>${esc(a.sum)}</p>`:''}<p class="dim">${esc(a.by?a.by+' 기자 · ':'')}${day(a.published)}</p></div>${o.img&&!o.first?pic(a):''}</a>`;
 const body=t=>String(t||'').replace(/\r/g,'').split(/\n\s*\n/).filter(x=>x.trim()).map(b=>{
@@ -164,14 +166,14 @@ function render(){
   $('write').hidden=!form;$('siteform').hidden=!site;view.hidden=form||site;
   document.querySelectorAll('nav a').forEach(a=>!q&&a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(form||site)return;
-  if(state!=='ok'){view.innerHTML=state==='wait'?'<p class="dim">기사를 불러오는 중입니다.</p>':blank('기사를 불러오지 못했습니다','Claude에 로그인한 상태인지 확인한 뒤 페이지를 다시 열어 주세요.');return}
+  if(state!=='ok'){view.innerHTML=state==='wait'?'<p class="dim">기사를 불러오는 중입니다.</p>':blank('기사를 불러오지 못했습니다',outside?'이 페이지와 같은 폴더에 articles.json 파일이 있는지 확인해 주세요.':'Claude에 로그인한 상태인지 확인한 뒤 페이지를 다시 열어 주세요.');return}
   if(q){const r=arts.filter(a=>[a.title,a.sum,a.body,a.by].join(' ').toLowerCase().includes(q));
     view.innerHTML=`<div class="list"><h1>검색 결과 ${r.length}건</h1>${r.map(a=>link(a,'h3',{img:1,sum:1,sec:1})).join('')||'<p>다른 검색어로 찾아보세요.</p>'}</div>`;return}
   if(SEC[h]){const r=arts.filter(a=>a.sec===h);
     view.innerHTML=`<div class="list"><h1>${SEC[h]}</h1>${r.map(a=>link(a,'h3',{img:1,sum:1})).join('')||'<p>아직 발행된 기사가 없습니다.</p>'}</div>`;return}
   if(h==='desk'&&edit){
     const it=(a,d)=>`<div class="item"><div><span class="sec">${sec(a)}</span>${a.top?' <span class="dim">머리기사</span>':''}<h3>${esc(a.title||'제목 없음')}</h3><p class="dim">${day(d?a.saved:a.published)}</p></div><div class="row"><button data-do="edit" data-id="${esc(a.id)}">수정</button>${d?'':`<button data-do="down" data-id="${esc(a.id)}">발행 취소</button>`}<button class="warn" data-do="del" data-id="${esc(a.id)}">${armed===a.id?'한 번 더 누르면 삭제':'삭제'}</button></div></div>`;
-    view.innerHTML=`<div class="desk"><div class="row" style="justify-content:space-between"><h1>편집국</h1><a class="btn" href="#info">사이트 정보</a></div><h2>임시 저장 ${drafts.length}건</h2>${drafts.map(a=>it(a,1)).join('')||'<p class="dim">임시 저장한 기사가 없습니다.</p>'}<h2>발행한 기사 ${arts.length}건</h2>${arts.map(a=>it(a)).join('')||'<p class="dim">발행한 기사가 없습니다.</p>'}</div>`;return}
+    view.innerHTML=`<div class="desk"><div class="row" style="justify-content:space-between"><h1>편집국</h1><span class="row">${downloads&&arts.length?'<button data-do="file">깃허브용 기사 파일 받기</button>':''}<a class="btn" href="#info">사이트 정보</a></span></div><h2>임시 저장 ${drafts.length}건</h2>${drafts.map(a=>it(a,1)).join('')||'<p class="dim">임시 저장한 기사가 없습니다.</p>'}<h2>발행한 기사 ${arts.length}건</h2>${arts.map(a=>it(a)).join('')||'<p class="dim">발행한 기사가 없습니다.</p>'}</div>`;return}
   const a=arts.find(x=>x.id===h);
   if(a){const more=arts.filter(x=>x.sec===a.sec&&x!==a).slice(0,3);
     view.innerHTML=article(a,pic(a,a.cap||a.title))+`<div class="art">${edit?`<p class="row"><button data-do="edit" data-id="${esc(a.id)}">이 기사 수정</button></p>`:''}${more.length?`<div class="list" style="margin-top:40px"><h2>${sec(a)} 기사 더 보기</h2><br>${more.map(x=>link(x,'h3',{img:1})).join('')}</div>`:''}</div>`;return}
@@ -234,6 +236,7 @@ $('save').onclick=()=>store(false);
 
 view.onclick=async e=>{
   const b=e.target.closest('[data-do]');if(!b||busy)return;
+  if(b.dataset.do==='file'){pack(b);return}
   const id=b.dataset.id,a=arts.find(x=>x.id===id)||drafts.find(x=>x.id===id);if(!a)return;
   if(b.dataset.do==='edit'){cur={id,img:a.img||'',published:a.published||0};fill(a);keep();location.hash='write';return}
   if(b.dataset.do==='del'&&armed!==id){armed=id;b.textContent='한 번 더 누르면 삭제';return}
@@ -245,8 +248,28 @@ view.onclick=async e=>{
   busy=false;render();
 };
 
+async function pack(b){
+  busy=true;b.disabled=true;say('사진을 모아 파일을 만드는 중입니다.');
+  try{
+    const out=[];
+    for(const a of arts){let img='';
+      if(/^[\w-]{8,64}$/.test(a.img||'')){const p=await fetch('/_blob/'+a.img);if(!p.ok)throw{code:'photo'};const f=await p.blob();
+        img=await new Promise((y,n)=>{const d=new FileReader();d.onload=()=>y(d.result);d.onerror=n;d.readAsDataURL(f)})}
+      out.push({...a,img})}
+    const f=new Blob([JSON.stringify({info,articles:out})],{type:'application/json'});
+    await downloads.save({filename:'articles.json',data:f});
+    say(f.size>24e6?'파일을 받았습니다. 25MB에 가까워 깃허브 웹에서 올라가지 않을 수 있습니다.':'파일을 받았습니다. 깃허브 저장소에 articles.json 이름 그대로 올려 주세요.');
+  }catch(e){say(e?.code==='declined'?'파일 받기를 취소했습니다.':'파일을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.')}
+  busy=false;b.disabled=false;
+}
+async function fromFile(){
+  try{const p=await fetch('articles.json',{cache:'no-cache'});if(!p.ok)return false;const j=await p.json();
+    if(!Array.isArray(j.articles))return false;
+    arts=j.articles.filter(a=>a&&a.id).sort((a,b)=>b.published-a.published);info=j.info||{};state='ok';brand();render();return true}catch{return false}
+}
+
 function brand(){
-  const n=info.name||'우리 뉴스';$('name').textContent=$('fname').textContent=n;
+  const n=info.name||'우리 뉴스';document.title=$('name').textContent=$('fname').textContent=n;
   $('tag').textContent=info.tag??'사회, 정치, 라이프를 직접 전합니다';
   $('finfo').textContent=[info.pub&&'발행인 '+info.pub,info.mail&&'제보·문의 '+info.mail].filter(Boolean).join(' · ');
 }
@@ -261,8 +284,9 @@ $('new').onclick=()=>{if(cur?.id)reset()};
 
 (async()=>{
   const slow=setTimeout(()=>{if(state==='wait'){state='fail';render()}},10000);
-  const fail=()=>{clearTimeout(slow);if(state!=='ok'){state='fail';render()}else say('연결이 끊겼습니다. 페이지를 다시 열어 주세요.')};
-  if(!window.claude?.use){fail();return}
+  const fail=async()=>{clearTimeout(slow);if(state!=='ok'){if(await fromFile())return;state='fail';render()}else say('연결이 끊겼습니다. 페이지를 다시 열어 주세요.')};
+  if(outside){fail();return}
+  claude.use('downloads').then(x=>{downloads=x;if(location.hash==='#desk')render()}).catch(()=>{});
   claude.use('assets').then(x=>assets=x).catch(()=>{});
   claude.use('user').then(async u=>{edit=(await u?.canEdit())??false;$('tools').hidden=!edit;
     if(edit){if(!restore())reset();const d=await claude.use('db');
